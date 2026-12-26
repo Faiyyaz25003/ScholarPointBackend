@@ -281,6 +281,7 @@ export const registerAdmin = async (req, res) => {
 
 // ================= ADMIN LOGIN =================
 
+
 export const loginAdmin = async (req, res) => {
   try {
     const { email, password } = req.body;
@@ -297,40 +298,53 @@ export const loginAdmin = async (req, res) => {
       });
     }
 
-    // Check JWT secret
     if (!process.env.JWT_SECRET) {
-      throw new Error("JWT_SECRET is missing in .env file");
+      throw new Error("JWT_SECRET is missing");
     }
 
-    // Find admin
+    const normalizedEmail = email.trim().toLowerCase();
+
+    console.log("Admin login attempt:", normalizedEmail);
+
+    // Find admin and include password if schema uses select:false
     const admin = await Admin.findOne({
-      email: email.trim().toLowerCase(),
-    });
+      email: normalizedEmail,
+    }).select("+password");
 
     if (!admin) {
+      console.log("Admin not found in database");
+
       return res.status(401).json({
         success: false,
         message: "Invalid email or password",
       });
     }
 
-    // Compare password
+    if (!admin.password) {
+      console.log("Admin password field is missing");
+      return res.status(500).json({
+        success: false,
+        message: "Admin password is not configured",
+      });
+    }
+
     const isMatch = await bcrypt.compare(
       password,
       admin.password
     );
 
     if (!isMatch) {
+      console.log("Password does not match");
+
       return res.status(401).json({
         success: false,
         message: "Invalid email or password",
       });
     }
 
-    // Generate JWT token
     const token = jwt.sign(
       {
-        id: admin._id,
+        id: admin._id.toString(),
         role: admin.role,
       },
       process.env.JWT_SECRET,
@@ -339,11 +353,12 @@ export const loginAdmin = async (req, res) => {
       }
     );
 
+    console.log("Admin login successful:", normalizedEmail);
+
     return res.status(200).json({
       success: true,
       message: "Admin login successful",
       token,
-
       admin: {
         id: admin._id,
         name: admin.name,
@@ -361,6 +376,7 @@ export const loginAdmin = async (req, res) => {
     });
   }
 };
+
 
 // ================= GET ADMIN PROFILE =================
 
