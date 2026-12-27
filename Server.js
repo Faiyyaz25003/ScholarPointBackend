@@ -7,6 +7,7 @@ import mongoose from "mongoose";
 import adminRoutes from "./Routes/AdminRoutes.js";
 import studentRoutes from "./Routes/StudentRoutes.js";
 import paymentRoutes from "./Routes/PaymentRoutes.js";
+import eventRoutes from "./Routes/EventRoutes.js";
 
 dotenv.config();
 
@@ -26,6 +27,7 @@ app.use(express.urlencoded({ extended: true }));
 app.use("/api/admin", adminRoutes);
 app.use("/api/students", studentRoutes);
 app.use("/api/payments", paymentRoutes);
+app.use("/api/events", eventRoutes);
 
 // Default Route
 app.get("/", (req, res) => {
