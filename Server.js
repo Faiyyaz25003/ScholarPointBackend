@@ -10,6 +10,8 @@ import paymentRoutes from "./Routes/PaymentRoutes.js";
 import eventRoutes from "./Routes/EventRoutes.js";
 import attendanceRoutes from "./Routes/AttendanceRoutes.js";
 import mathTestRoutes from "./Routes/MathTestRoutes.js";
+import timetableRoutes from "./Routes/TimetableRoutes.js";
+
 
 dotenv.config();
 
@@ -32,6 +34,7 @@ app.use("/api/payments", paymentRoutes);
 app.use("/api/events", eventRoutes);
 app.use("/api/attendance", attendanceRoutes);
 app.use("/api/maths-tests", mathTestRoutes);
+app.use("/api/timetable", timetableRoutes);
 
 
 // Default Route
